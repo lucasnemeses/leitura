@@ -29,6 +29,7 @@ import { deleteBook, getBookWithStats, listSessionsForBook } from "@/lib/db";
 import { formatDateBRWithWeekday } from "@/lib/date";
 import type { BookWithStats, ReadingSession } from "@/types";
 import { cn } from "@/lib/utils";
+import { Stat } from "./Stat";
 
 type Props = {
   bookId: number | null;
@@ -137,16 +138,19 @@ export function BookDetailsDialog({
             </div>
           ) : (
             <div className="overflow-auto pr-1 space-y-6">
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+              <div className="grid grid-cols-3 gap-4">
                 <Stat
                   label="Total de páginas"
                   value={String(book.total_pages)}
                 />
                 <Stat label="Páginas lidas" value={String(book.pages_read)} />
                 <Stat
-                  label="Dias de leitura"
-                  value={String(book.session_count)}
+                  label="Páginas restantes"
+                  value={String(book.total_pages - book.pages_read)}
                 />
+              </div>
+
+              <div className="grid grid-cols-3 gap-4">
                 <Stat
                   label="Primeira leitura"
                   value={
@@ -162,6 +166,13 @@ export function BookDetailsDialog({
                       ? formatDateBRWithWeekday(book.last_read_date)
                       : "—"
                   }
+                />
+              </div>
+
+              <div className="grid grid-cols-3 gap-4">
+                <Stat
+                  label="Dias de leitura"
+                  value={String(book.session_count)}
                 />
                 <Stat
                   label="Período (dias)"
@@ -260,16 +271,5 @@ export function BookDetailsDialog({
         </AlertDialogContent>
       </AlertDialog>
     </>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <p className="text-[11px] tracking-wide text-muted-foreground mb-1">
-        {label}
-      </p>
-      <p className="text-sm font-medium">{value}</p>
-    </div>
   );
 }

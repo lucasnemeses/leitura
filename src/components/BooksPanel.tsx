@@ -17,7 +17,9 @@ export function BooksPanel({ books, loading, onNewBook, onOpenBook }: Props) {
       <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-border/60">
         <div>
           <h2 className="text-base font-semibold tracking-tight">Livros</h2>
-          <p className="text-xs text-muted-foreground mt-0.5">Ano ativo do calendário + livros sem sessão</p>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            Ano ativo do calendário + livros sem sessão
+          </p>
         </div>
         <Button onClick={onNewBook} size="sm" className="gap-2">
           <Plus className="h-4 w-4" /> Novo livro
@@ -36,13 +38,22 @@ export function BooksPanel({ books, loading, onNewBook, onOpenBook }: Props) {
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={3} className="px-5 py-10 text-center text-muted-foreground">Carregando...</td>
+                <td
+                  colSpan={3}
+                  className="px-5 py-10 text-center text-muted-foreground"
+                >
+                  Carregando...
+                </td>
               </tr>
             ) : books.length === 0 ? (
               <tr>
                 <td colSpan={3} className="px-5 py-14 text-center">
-                  <p className="text-muted-foreground">Nenhum livro para este ano.</p>
-                  <p className="text-xs text-muted-foreground mt-1">Cadastre um livro ou navegue para outro ano no calendário.</p>
+                  <p className="text-muted-foreground">
+                    Nenhum livro para este ano.
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Cadastre um livro ou navegue para outro ano no calendário.
+                  </p>
                 </td>
               </tr>
             ) : (
@@ -54,11 +65,18 @@ export function BooksPanel({ books, loading, onNewBook, onOpenBook }: Props) {
                 >
                   <td className="px-5 py-3">
                     <div className="flex items-center gap-3 min-w-0">
-                      <span className="text-lg leading-none shrink-0" aria-hidden>{b.emoji}</span>
+                      <span
+                        className="text-lg leading-none shrink-0"
+                        aria-hidden
+                      >
+                        {b.emoji}
+                      </span>
                       <span className="font-medium truncate">{b.title}</span>
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-muted-foreground truncate">{b.author}</td>
+                  <td className="px-4 py-3 text-muted-foreground truncate">
+                    {b.author}
+                  </td>
                   <td className="px-5 py-3">
                     <div className="space-y-1.5">
                       <Progress
@@ -66,9 +84,13 @@ export function BooksPanel({ books, loading, onNewBook, onOpenBook }: Props) {
                         indicatorClassName={cn(`bg-${b.color}`)}
                         className="h-2"
                       />
-                      <div className="text-[11px] text-muted-foreground tabular-nums">
-                        {b.pages_read}/{b.total_pages}
-                        <span className="ml-2 text-muted-foreground/70">{Math.round(b.progress_percent)}%</span>
+                      <div className="flex justify-between text-[11px] tabular-nums">
+                        <span className="text-muted-foreground">
+                          {b.pages_read}/{b.total_pages}
+                        </span>
+                        <span className="ml-2 text-muted-foreground/70">
+                          {Math.round(b.progress_percent)}%
+                        </span>
                       </div>
                     </div>
                   </td>
