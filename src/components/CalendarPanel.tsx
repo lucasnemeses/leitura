@@ -5,6 +5,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { colorBgLightClass, colorTextClass } from "@/lib/colors";
 import { cn } from "@/lib/utils";
 import {
   daysInMonth,
@@ -118,10 +119,8 @@ export function CalendarPanel({
                 className={cn(
                   "aspect-square w-full rounded-lg border text-left p-1.5 md:p-2 transition-colors relative flex flex-col",
                   "hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  isToday && "border-zinc-400",
-                  session
-                    ? `bg-${session.book_color.replace(/-\d+$/, "")}-100`
-                    : "h-full",
+                  isToday && "border-foreground/50",
+                  session ? colorBgLightClass(session.book_color) : "h-full",
                 )}
               >
                 <span
@@ -146,7 +145,7 @@ export function CalendarPanel({
                     <div
                       className={cn(
                         "text-[10px] md:text-[11px] font-medium leading-none tabular-nums",
-                        `text-${session.book_color.replace(/-\d+$/, "")}-700`,
+                        colorTextClass(session.book_color),
                       )}
                     >
                       {pagesRead}p
@@ -154,7 +153,7 @@ export function CalendarPanel({
                   </div>
                 )}
                 {isToday && (
-                  <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-zinc-900" />
+                  <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-foreground" />
                 )}
               </button>
             );

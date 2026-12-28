@@ -199,10 +199,10 @@ export function SessionFormDialog({ open, onOpenChange, date, session, occupiedD
           </DialogHeader>
 
           {errors.submit && (
-            <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{errors.submit}</div>
+            <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">{errors.submit}</div>
           )}
           {errors.date && (
-            <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{errors.date}</div>
+            <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">{errors.date}</div>
           )}
 
           {loading ? (
@@ -226,7 +226,7 @@ export function SessionFormDialog({ open, onOpenChange, date, session, occupiedD
                     ))}
                   </SelectContent>
                 </Select>
-                {errors.book && <p className="text-xs text-red-600">{errors.book}</p>}
+                {errors.book && <p className="text-xs text-red-600 dark:text-red-400">{errors.book}</p>}
               </div>
 
               <div className="grid grid-cols-2 gap-4">
@@ -252,7 +252,7 @@ export function SessionFormDialog({ open, onOpenChange, date, session, occupiedD
                     placeholder={selectedBook ? `até ${selectedBook.total_pages}` : "Ex.: 42"}
                     autoFocus
                   />
-                  {errors.endPage && <p className="text-xs text-red-600">{errors.endPage}</p>}
+                  {errors.endPage && <p className="text-xs text-red-600 dark:text-red-400">{errors.endPage}</p>}
                 </div>
               </div>
 

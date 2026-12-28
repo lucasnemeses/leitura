@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { Moon, Sun } from "lucide-react";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
 import { BooksPanel } from "@/components/BooksPanel";
@@ -18,8 +19,10 @@ import {
 } from "@/lib/db";
 import type { BookWithStats, SessionWithBook } from "@/types";
 import { todayLocalISO } from "@/lib/date";
+import { useTheme } from "@/lib/theme";
 
 export default function App() {
+  const [theme, toggleTheme] = useTheme();
   const today = todayLocalISO();
   const [activeYear, setActiveYear] = useState(Number(today.slice(0, 4)));
   const [activeMonth, setActiveMonth] = useState(Number(today.slice(5, 7))); // 1-12
@@ -196,19 +199,32 @@ export default function App() {
                   Resumo do ano
                 </Button>
               </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={toggleTheme}
+                aria-label={theme === "dark" ? "Ativar tema claro" : "Ativar tema escuro"}
+                title={theme === "dark" ? "Tema claro" : "Tema escuro"}
+              >
+                {theme === "dark" ? (
+                  <Sun className="h-4 w-4" />
+                ) : (
+                  <Moon className="h-4 w-4" />
+                )}
+              </Button>
             </div>
           </div>
         </header>
 
         <main className="max-w-[1600px] mx-auto p-4 md:p-6">
           {error && (
-            <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
               {error}
             </div>
           )}
           {view === "monthly" ? (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 min-h-[calc(100vh-140px)]">
-              <section className="min-w-0 flex flex-col rounded-2xl border border-border/70 bg-white">
+              <section className="min-w-0 flex flex-col rounded-2xl border border-border/70 bg-card">
                 <BooksPanel
                   books={books}
                   loading={loading}
@@ -216,7 +232,7 @@ export default function App() {
                   onOpenBook={(id) => setBookDetailsId(id)}
                 />
               </section>
-              <section className="min-w-0 flex flex-col rounded-2xl border border-border/70 bg-white">
+              <section className="min-w-0 flex flex-col rounded-2xl border border-border/70 bg-card">
                 <CalendarPanel
                   year={activeYear}
                   month={activeMonth}

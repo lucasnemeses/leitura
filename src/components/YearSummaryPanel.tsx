@@ -35,6 +35,10 @@ export function YearSummaryPanel({
 
   const totalDays = daysInYear(year);
   const readingDays = sessionsByDate.size;
+  const totalPagesRead = Array.from(sessionsByDate.values()).reduce(
+    (sum, s) => sum + (s.end_page - s.start_page + 1),
+    0,
+  );
   const dates = Array.from({ length: totalDays }, (_, i) =>
     toISODateLocal(new Date(year, 0, i + 1)),
   );
@@ -54,9 +58,9 @@ export function YearSummaryPanel({
   return (
     <div className="flex items-start gap-2">
       <div className="flex justify-center w-full">
-        <div className="year-summary-print p-2">
-          <div className="flex items-center justify-center gap-4 pt-2">
-            <h2 className="text-base font-semibold tracking-tight">{year}</h2>
+        <div className="year-summary-print p-[100px]">
+          <div className="flex items-center justify-center gap-4 pb-3">
+            <h2 className="text-lg font-semibold tracking-tight">{year}</h2>
           </div>
 
           <div className="p-1 flex-1 min-h-0 overflow-auto">
@@ -112,10 +116,13 @@ export function YearSummaryPanel({
               })}
             </div>
 
-            <div className="flex items-center justify-center text-sm">
-              <span className="font-semibold tabular-nums">
+            <div className="flex items-center justify-center">
+              <span className="text-base font-semibold tabular-nums">
                 {readingDays}/{totalDays}
               </span>
+            </div>
+            <div className="flex items-center justify-center text-sm text-muted-foreground tabular-nums">
+              <span>{totalPagesRead} páginas lidas</span>
             </div>
           </div>
         </div>

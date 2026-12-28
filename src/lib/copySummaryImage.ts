@@ -27,11 +27,19 @@ export async function copyYearSummaryImage(): Promise<void> {
   }
 
   const { toCanvas } = await import("html-to-image");
+
+  // A imagem segue o tema ativo (claro ou escuro), lendo o fundo das variáveis CSS.
+  const isDark = document.documentElement.classList.contains("dark");
+  const bgVars = getComputedStyle(document.documentElement)
+    .getPropertyValue("--background")
+    .trim();
+  const backgroundColor = isDark ? `hsl(${bgVars || "240 10% 7%"})` : "#ffffff";
+
   const hiddenEmojis = hideEmojiText(node);
   let canvas: HTMLCanvasElement;
   try {
     canvas = await toCanvas(node, {
-      backgroundColor: "#ffffff",
+      backgroundColor,
       pixelRatio: PIXEL_RATIO,
       skipFonts: true,
       cacheBust: false,

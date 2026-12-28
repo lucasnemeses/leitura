@@ -28,7 +28,7 @@ export function BooksPanel({ books, loading, onNewBook, onOpenBook }: Props) {
 
       <div className="flex-1 min-h-0 overflow-auto">
         <table className="w-full text-sm">
-          <thead className="sticky top-0 bg-white z-10">
+          <thead className="sticky top-0 bg-card z-10">
             <tr className="border-b border-border/60 text-left text-xs text-muted-foreground">
               <th className="font-medium px-5 py-3 w-[45%]">Título</th>
               <th className="font-medium px-4 py-3 w-[25%]">Autor</th>

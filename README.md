@@ -10,6 +10,7 @@ Aplicação desktop **local e privada** para acompanhar a leitura de livros. Reg
 - **Resumo do ano**: tela alternativa no header com um grid de todos os dias do ano (emoji, páginas e cor do livro nos dias com leitura) e a relação `dias de leitura / dias do ano`; navegação própria de ano, tooltip e detalhes da sessão ao clicar. Botão para copiar o resumo como imagem para a área de transferência.
 - **Tabela de livros**: mostra os livros lidos no ano ativo do calendário e os livros ainda sem sessão, com barra de progresso e ordenação por atividade recente.
 - **Detalhes e histórico**: progresso, primeira/última leitura, dias de leitura e lista de sessões de cada livro; detalhes e edição de sessões individuais.
+- **Tema claro e escuro**: alternância no header, com preferência salva localmente; sem preferência, segue o tema do sistema.
 - **Privacidade**: dados exclusivamente locais — sem conta, sem rastreamento e sem chamadas a APIs externas (o dataset de emojis e os glifos são locais).
 
 ## Stack

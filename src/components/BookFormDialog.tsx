@@ -1,14 +1,32 @@
 import { useEffect, useMemo, useState } from "react";
-import EmojiPicker, { type EmojiClickData, type PickerLabels } from "emoji-picker-react";
+import EmojiPicker, {
+  type EmojiClickData,
+  type PickerLabels,
+} from "emoji-picker-react";
 import ptEmojiData from "emoji-picker-react/data/emojis-pt";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { BOOK_COLORS } from "@/lib/colors";
 import { createBook, updateBook } from "@/lib/db";
-import type { BookWithStats } from "@/types";
+import { BOOK_COLORS, type BookWithStats } from "@/types";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -27,7 +45,13 @@ type FormState = {
   color: string;
 };
 
-const empty: FormState = { title: "", author: "", totalPages: "", emoji: "", color: "" };
+const empty: FormState = {
+  title: "",
+  author: "",
+  totalPages: "",
+  emoji: "",
+  color: "",
+};
 
 const EMOJI_LABELS_PT: Partial<PickerLabels> = {
   searchPlaceholder: "Buscar emoji",
@@ -89,13 +113,23 @@ function isSingleEmoji(value: string): boolean {
     return /\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(value);
   }
   // fallback
-  return /\p{Extended_Pictographic}/u.test(value) && Array.from(value).length <= 8;
+  return (
+    /\p{Extended_Pictographic}/u.test(value) && Array.from(value).length <= 8
+  );
 }
 
-export function BookFormDialog({ open, onOpenChange, book, notice, onSaved }: Props) {
+export function BookFormDialog({
+  open,
+  onOpenChange,
+  book,
+  notice,
+  onSaved,
+}: Props) {
   const isEdit = !!book;
   const [form, setForm] = useState<FormState>(empty);
-  const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
+  const [errors, setErrors] = useState<
+    Partial<Record<keyof FormState, string>>
+  >({});
   const [emojiPickerOpen, setEmojiPickerOpen] = useState(false);
   const [colorPickerOpen, setColorPickerOpen] = useState(false);
   const [confirmDiscardOpen, setConfirmDiscardOpen] = useState(false);
@@ -123,13 +157,21 @@ export function BookFormDialog({ open, onOpenChange, book, notice, onSaved }: Pr
 
   const initial = useMemo<FormState>(() => {
     if (book) {
-      return { title: book.title, author: book.author, totalPages: String(book.total_pages), emoji: book.emoji, color: book.color };
+      return {
+        title: book.title,
+        author: book.author,
+        totalPages: String(book.total_pages),
+        emoji: book.emoji,
+        color: book.color,
+      };
     }
     return empty;
   }, [book]);
 
   const dirty = useMemo(() => {
-    return (Object.keys(form) as (keyof FormState)[]).some((k) => form[k] !== initial[k]);
+    return (Object.keys(form) as (keyof FormState)[]).some(
+      (k) => form[k] !== initial[k],
+    );
   }, [form, initial]);
 
   const validate = (): boolean => {
@@ -137,8 +179,10 @@ export function BookFormDialog({ open, onOpenChange, book, notice, onSaved }: Pr
     if (!form.title.trim()) e.title = "Título é obrigatório.";
     if (!form.author.trim()) e.author = "Autor é obrigatório.";
     const n = Number(form.totalPages);
-    if (!form.totalPages.trim() || !Number.isInteger(n) || n <= 0) e.totalPages = "Informe um inteiro maior que zero.";
-    if (!form.emoji || !isSingleEmoji(form.emoji)) e.emoji = "Selecione um emoji.";
+    if (!form.totalPages.trim() || !Number.isInteger(n) || n <= 0)
+      e.totalPages = "Informe um inteiro maior que zero.";
+    if (!form.emoji || !isSingleEmoji(form.emoji))
+      e.emoji = "Selecione um emoji.";
     if (!form.color) e.color = "Selecione uma cor.";
     setErrors(e);
     return Object.keys(e).length === 0;
@@ -197,42 +241,62 @@ export function BookFormDialog({ open, onOpenChange, book, notice, onSaved }: Pr
       <Dialog open={open} onOpenChange={handleOpenChange}>
         <DialogContent
           className="max-w-lg"
-          onInteractOutside={(e) => { e.preventDefault(); requestClose(); }}
-          onEscapeKeyDown={(e) => { e.preventDefault(); requestClose(); }}
+          onInteractOutside={(e) => {
+            e.preventDefault();
+            requestClose();
+          }}
+          onEscapeKeyDown={(e) => {
+            e.preventDefault();
+            requestClose();
+          }}
         >
           <DialogHeader>
             <DialogTitle>{isEdit ? "Editar livro" : "Novo livro"}</DialogTitle>
             <DialogDescription>
-              {isEdit ? "Atualize os dados do livro." : "Cadastre um livro para acompanhar sua leitura."}
+              {isEdit
+                ? "Atualize os dados do livro."
+                : "Cadastre um livro para acompanhar sua leitura."}
             </DialogDescription>
           </DialogHeader>
 
           {notice && (
-            <div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+            <div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-300">
               {notice}
             </div>
           )}
           {submitError && (
-            <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+            <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
               {submitError}
             </div>
           )}
 
           <form
             className="space-y-4"
-            onSubmit={(e) => { e.preventDefault(); void handleSubmit(); }}
+            onSubmit={(e) => {
+              e.preventDefault();
+              void handleSubmit();
+            }}
           >
             <div className="space-y-2">
               <Label htmlFor="title">Título *</Label>
               <Input
                 id="title"
                 value={form.title}
-                onChange={(e) => { setForm({ ...form, title: e.target.value }); setErrors((er) => ({ ...er, title: undefined })); }}
-                className={cn(errors.title && "border-red-500 focus-visible:ring-red-500")}
+                onChange={(e) => {
+                  setForm({ ...form, title: e.target.value });
+                  setErrors((er) => ({ ...er, title: undefined }));
+                }}
+                className={cn(
+                  errors.title && "border-red-500 focus-visible:ring-red-500",
+                )}
                 placeholder="Ex.: O Nome do Vento"
                 autoFocus
               />
-              {errors.title && <p className="text-xs text-red-600">{errors.title}</p>}
+              {errors.title && (
+                <p className="text-xs text-red-600 dark:text-red-400">
+                  {errors.title}
+                </p>
+              )}
             </div>
 
             <div className="space-y-2">
@@ -240,11 +304,20 @@ export function BookFormDialog({ open, onOpenChange, book, notice, onSaved }: Pr
               <Input
                 id="author"
                 value={form.author}
-                onChange={(e) => { setForm({ ...form, author: e.target.value }); setErrors((er) => ({ ...er, author: undefined })); }}
-                className={cn(errors.author && "border-red-500 focus-visible:ring-red-500")}
+                onChange={(e) => {
+                  setForm({ ...form, author: e.target.value });
+                  setErrors((er) => ({ ...er, author: undefined }));
+                }}
+                className={cn(
+                  errors.author && "border-red-500 focus-visible:ring-red-500",
+                )}
                 placeholder="Ex.: Patrick Rothfuss"
               />
-              {errors.author && <p className="text-xs text-red-600">{errors.author}</p>}
+              {errors.author && (
+                <p className="text-xs text-red-600 dark:text-red-400">
+                  {errors.author}
+                </p>
+              )}
             </div>
 
             <div className="space-y-2">
@@ -258,10 +331,17 @@ export function BookFormDialog({ open, onOpenChange, book, notice, onSaved }: Pr
                   setForm({ ...form, totalPages: v });
                   setErrors((er) => ({ ...er, totalPages: undefined }));
                 }}
-                className={cn(errors.totalPages && "border-red-500 focus-visible:ring-red-500")}
+                className={cn(
+                  errors.totalPages &&
+                    "border-red-500 focus-visible:ring-red-500",
+                )}
                 placeholder="Ex.: 656"
               />
-              {errors.totalPages && <p className="text-xs text-red-600">{errors.totalPages}</p>}
+              {errors.totalPages && (
+                <p className="text-xs text-red-600 dark:text-red-400">
+                  {errors.totalPages}
+                </p>
+              )}
             </div>
 
             <div className="grid grid-cols-2 gap-4">
@@ -272,15 +352,26 @@ export function BookFormDialog({ open, onOpenChange, book, notice, onSaved }: Pr
                   onClick={() => setEmojiPickerOpen(true)}
                   className={cn(
                     "flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm hover:bg-muted/40 transition-colors",
-                    errors.emoji && "border-red-500"
+                    errors.emoji && "border-red-500",
                   )}
                 >
-                  <span className={cn("text-lg", !form.emoji && "text-muted-foreground text-sm")}>
+                  <span
+                    className={cn(
+                      "text-lg",
+                      !form.emoji && "text-muted-foreground text-sm",
+                    )}
+                  >
                     {form.emoji || "Selecionar emoji"}
                   </span>
-                  <span className="text-xs text-muted-foreground">Escolher</span>
+                  <span className="text-xs text-muted-foreground">
+                    Escolher
+                  </span>
                 </button>
-                {errors.emoji && <p className="text-xs text-red-600">{errors.emoji}</p>}
+                {errors.emoji && (
+                  <p className="text-xs text-red-600 dark:text-red-400">
+                    {errors.emoji}
+                  </p>
+                )}
               </div>
 
               <div className="space-y-2">
@@ -290,31 +381,51 @@ export function BookFormDialog({ open, onOpenChange, book, notice, onSaved }: Pr
                   onClick={() => setColorPickerOpen(true)}
                   className={cn(
                     "flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm hover:bg-muted/40 transition-colors",
-                    errors.color && "border-red-500"
+                    errors.color && "border-red-500",
                   )}
                 >
                   <span className="flex items-center gap-2 min-w-0">
                     {form.color ? (
                       <>
-                        <span className={cn("h-4 w-4 rounded-sm border border-black/10 shrink-0", `bg-${form.color}`)} />
-                        <span className="truncate">{colorDisplayName(form.color)}</span>
+                        <span
+                          className={cn(
+                            "h-4 w-4 rounded-sm border border-black/10 dark:border-white/15 shrink-0",
+                            `bg-${form.color}`,
+                          )}
+                        />
+                        <span className="truncate">
+                          {colorDisplayName(form.color)}
+                        </span>
                       </>
                     ) : (
-                      <span className="text-muted-foreground">Selecionar cor</span>
+                      <span className="text-muted-foreground">
+                        Selecionar cor
+                      </span>
                     )}
                   </span>
-                  <span className="text-xs text-muted-foreground">Escolher</span>
+                  <span className="text-xs text-muted-foreground">
+                    Escolher
+                  </span>
                 </button>
-                {errors.color && <p className="text-xs text-red-600">{errors.color}</p>}
+                {errors.color && (
+                  <p className="text-xs text-red-600 dark:text-red-400">
+                    {errors.color}
+                  </p>
+                )}
               </div>
             </div>
 
             <DialogFooter className="pt-2">
-              <Button type="button" variant="outline" onClick={requestClose} disabled={saving}>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={requestClose}
+                disabled={saving}
+              >
                 Cancelar
               </Button>
               <Button type="submit" disabled={saving}>
-                {saving ? "Salvando..." : (isEdit ? "Salvar" : "Cadastrar")}
+                {saving ? "Salvando..." : isEdit ? "Salvar" : "Cadastrar"}
               </Button>
             </DialogFooter>
           </form>
@@ -326,7 +437,9 @@ export function BookFormDialog({ open, onOpenChange, book, notice, onSaved }: Pr
         <DialogContent className="max-w-[420px] p-0 overflow-hidden">
           <DialogHeader className="px-6 pt-6 pb-0">
             <DialogTitle>Escolher emoji</DialogTitle>
-            <DialogDescription>Selecione um emoji para o livro.</DialogDescription>
+            <DialogDescription>
+              Selecione um emoji para o livro.
+            </DialogDescription>
           </DialogHeader>
           <div className="px-2 pb-2">
             <EmojiPicker
@@ -347,7 +460,9 @@ export function BookFormDialog({ open, onOpenChange, book, notice, onSaved }: Pr
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>Escolher cor</DialogTitle>
-            <DialogDescription>Selecione uma cor para identificar o livro.</DialogDescription>
+            <DialogDescription>
+              Selecione uma cor para identificar o livro.
+            </DialogDescription>
           </DialogHeader>
           <div className="grid grid-cols-5 gap-3 py-2">
             {BOOK_COLORS.map((c) => {
@@ -368,10 +483,14 @@ export function BookFormDialog({ open, onOpenChange, book, notice, onSaved }: Pr
                     className={cn(
                       "h-10 w-10 rounded-lg border transition-transform group-hover:scale-105",
                       `bg-${c}`,
-                      selected ? "ring-2 ring-offset-2 ring-zinc-900 border-transparent" : "border-black/10"
+                      selected
+                        ? "ring-2 ring-offset-2 ring-foreground ring-offset-background border-transparent"
+                        : "border-black/10 dark:border-white/15",
                     )}
                   />
-                  <span className="text-[10px] text-muted-foreground leading-tight text-center">{colorDisplayName(c)}</span>
+                  <span className="text-[10px] text-muted-foreground leading-tight text-center">
+                    {colorDisplayName(c)}
+                  </span>
                 </button>
               );
             })}
@@ -379,12 +498,16 @@ export function BookFormDialog({ open, onOpenChange, book, notice, onSaved }: Pr
         </DialogContent>
       </Dialog>
 
-      <AlertDialog open={confirmDiscardOpen} onOpenChange={setConfirmDiscardOpen}>
+      <AlertDialog
+        open={confirmDiscardOpen}
+        onOpenChange={setConfirmDiscardOpen}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Descartar alterações?</AlertDialogTitle>
             <AlertDialogDescription>
-              Você tem alterações não salvas. Se sair agora, elas serão perdidas.
+              Você tem alterações não salvas. Se sair agora, elas serão
+              perdidas.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

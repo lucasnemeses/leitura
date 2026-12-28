@@ -137,7 +137,8 @@ A pré-seleção do campo **Livro** segue esta ordem:
 
 ### RF06 — Interface
 
-- Visual minimalista: fonte sem serifa, cores neutras, bastante espaço em branco, tema claro.
+- Visual minimalista: fonte sem serifa, cores neutras, bastante espaço em branco.
+- **Tema claro e escuro**: botão de alternância no header (ícone sol/lua), aplicado via classe `dark` no `<html>` e variáveis CSS HSL do shadcn/ui. Sem preferência salva, segue `prefers-color-scheme` do sistema; a escolha manual é persistida em `localStorage` (`leitura-theme`) e aplicada antes da renderização para evitar flash.
 - Responsivo para desktop (foco principal) e mobile básico.
 - Modais utilizam o componente Dialog do shadcn/ui. Formulários têm rodapé com "Cancelar" e "Cadastrar"/"Salvar"; detalhes têm ações "Editar" e "Excluir".
 - Os botões de alternância de tela no header (RF03) seguem o mesmo estilo neutro e indicam qual tela está ativa.
@@ -157,10 +158,12 @@ A pré-seleção do campo **Livro** segue esta ordem:
 - **Indicador abaixo do grid**: relação entre **dias de leitura** e **total de dias do ano**, no formato `dias_de_leitura/total_de_dias_do_ano` (ex.: `152/365`, ou `152/366` em ano bissexto).
   - `dias_de_leitura` = quantidade de sessões registradas no ano (regra de uma sessão por dia, RF02).
   - `total_de_dias_do_ano` = 365 ou 366, conforme bissexto.
+  - Logo abaixo, o total de páginas lidas no ano: soma de `(end_page - start_page + 1)` das sessões do ano, exibido como `{total} páginas lidas`.
 - Os dados exibidos são os mesmos do calendário (sessões persistidas no SQLite), sem duplicação de armazenamento.
 - **Copiar como imagem**: o botão localizado na div `.year-summary-print-button` gera uma imagem PNG da div `.year-summary-print` e a coloca na área de transferência do sistema, como se o usuário tivesse copiado um print.
-  - A imagem contém **apenas** o conteúdo de `.year-summary-print` (título do ano, grid e relação `dias de leitura/total`), em fundo branco, com os emojis coloridos do sistema e nitidez 2x — sem header, botões ou tooltips.
+  - A imagem contém **apenas** o conteúdo de `.year-summary-print` (título do ano, grid, relação `dias de leitura/total` e total de páginas lidas), no tema ativo, com os emojis coloridos do sistema e nitidez 2x — sem header, botões ou tooltips.
   - Não há alteração de layout na tela; o botão é inserido na div já reservada para ele.
+  - A imagem segue o **tema ativo**: no tema escuro, usa o fundo e as cores do tema escuro; no tema claro, fundo branco e cores claras.
   - Funciona inteiramente localmente (sem APIs externas): usa `navigator.clipboard.write` com `ClipboardItem` e, caso o WebView2 não permita, um comando Tauri nativo grava o PNG no clipboard do sistema.
 
 ---

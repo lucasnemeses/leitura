@@ -118,7 +118,7 @@ export function SessionDetailsDialog({
                     <Pencil className="h-4 w-4 mr-2" /> Editar
                   </DropdownMenuItem>
                   <DropdownMenuItem
-                    className="text-red-600 focus:text-red-600"
+                    className="text-red-600 focus:text-red-600 dark:text-red-400 dark:focus:text-red-400"
                     onClick={() => setConfirmDelete(true)}
                   >
                     <Trash2 className="h-4 w-4 mr-2" /> Excluir
