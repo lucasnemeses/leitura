@@ -17,7 +17,7 @@ import {
   listSessionsForMonth,
   listSessionsForYear,
 } from "@/lib/db";
-import type { BookWithStats, SessionWithBook } from "@/types";
+import type { BookWithStats, BookWithYearStats, SessionWithBook } from "@/types";
 import { todayLocalISO } from "@/lib/date";
 import { useTheme } from "@/lib/theme";
 
@@ -28,7 +28,7 @@ export default function App() {
   const [activeMonth, setActiveMonth] = useState(Number(today.slice(5, 7))); // 1-12
   const [view, setView] = useState<"monthly" | "year">("monthly");
   const [summaryYear, setSummaryYear] = useState(Number(today.slice(0, 4)));
-  const [books, setBooks] = useState<BookWithStats[]>([]);
+  const [books, setBooks] = useState<BookWithYearStats[]>([]);
   const [monthSessions, setMonthSessions] = useState<SessionWithBook[]>([]);
   const [yearSessions, setYearSessions] = useState<SessionWithBook[]>([]);
   const [sessionDates, setSessionDates] = useState<Set<string>>(new Set());
@@ -226,6 +226,7 @@ export default function App() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 min-h-[calc(100vh-140px)]">
               <section className="min-w-0 flex flex-col rounded-2xl border border-border/70 bg-card">
                 <BooksPanel
+                  year={activeYear}
                   books={books}
                   loading={loading}
                   onNewBook={() => openNewBook()}
@@ -289,6 +290,7 @@ export default function App() {
           }}
           book={editingBook}
           notice={bookFormNotice}
+          theme={theme}
           onSaved={handleBookSaved}
         />
 

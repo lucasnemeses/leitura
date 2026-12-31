@@ -26,6 +26,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createBook, updateBook } from "@/lib/db";
+import type { Theme } from "@/lib/theme";
 import { BOOK_COLORS, type BookWithStats } from "@/types";
 import { cn } from "@/lib/utils";
 
@@ -34,6 +35,7 @@ type Props = {
   onOpenChange: (open: boolean) => void;
   book: BookWithStats | null; // null = create
   notice?: string | null;
+  theme: Theme;
   onSaved: () => void;
 };
 
@@ -123,6 +125,7 @@ export function BookFormDialog({
   onOpenChange,
   book,
   notice,
+  theme,
   onSaved,
 }: Props) {
   const isEdit = !!book;
@@ -236,6 +239,10 @@ export function BookFormDialog({
     setEmojiPickerOpen(false);
   };
 
+  // Enquanto um seletor (emoji/cor) ou a confirmação de descarte estiver aberto,
+  // cliques nele são "fora" do modal principal e não devem fechá-lo.
+  const subDialogOpen = emojiPickerOpen || colorPickerOpen || confirmDiscardOpen;
+
   return (
     <>
       <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -243,10 +250,20 @@ export function BookFormDialog({
           className="max-w-lg"
           onInteractOutside={(e) => {
             e.preventDefault();
+            if (subDialogOpen) return;
             requestClose();
           }}
           onEscapeKeyDown={(e) => {
             e.preventDefault();
+            if (emojiPickerOpen) {
+              setEmojiPickerOpen(false);
+              return;
+            }
+            if (colorPickerOpen) {
+              setColorPickerOpen(false);
+              return;
+            }
+            if (confirmDiscardOpen) return;
             requestClose();
           }}
         >
@@ -429,100 +446,101 @@ export function BookFormDialog({
               </Button>
             </DialogFooter>
           </form>
-        </DialogContent>
-      </Dialog>
 
-      {/* Emoji picker overlay */}
-      <Dialog open={emojiPickerOpen} onOpenChange={setEmojiPickerOpen}>
-        <DialogContent className="max-w-[420px] p-0 overflow-hidden">
-          <DialogHeader className="px-6 pt-6 pb-0">
-            <DialogTitle>Escolher emoji</DialogTitle>
-            <DialogDescription>
-              Selecione um emoji para o livro.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="px-2 pb-2">
-            <EmojiPicker
-              onEmojiClick={onEmojiClick}
-              width="100%"
-              height={380}
-              emojiData={ptEmojiData}
-              labels={EMOJI_LABELS_PT}
-              previewConfig={{ showPreview: false }}
-              lazyLoadEmojis
-            />
-          </div>
-        </DialogContent>
-      </Dialog>
+          {/* Seletores aninhados no DialogContent para Radix tratar as camadas corretamente */}
+          <Dialog open={emojiPickerOpen} onOpenChange={setEmojiPickerOpen}>
+            <DialogContent className="max-w-[420px] p-0 overflow-hidden">
+              <DialogHeader className="px-6 pt-6 pb-0">
+                <DialogTitle>Escolher emoji</DialogTitle>
+                <DialogDescription>
+                  Selecione um emoji para o livro.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="px-2 pb-2">
+                <EmojiPicker
+                  onEmojiClick={onEmojiClick}
+                  colorScheme={theme}
+                  className="emoji-picker"
+                  width="100%"
+                  height={380}
+                  emojiData={ptEmojiData}
+                  labels={EMOJI_LABELS_PT}
+                  previewConfig={{ showPreview: false }}
+                  lazyLoadEmojis
+                />
+              </div>
+            </DialogContent>
+          </Dialog>
 
-      {/* Color picker overlay */}
-      <Dialog open={colorPickerOpen} onOpenChange={setColorPickerOpen}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>Escolher cor</DialogTitle>
-            <DialogDescription>
-              Selecione uma cor para identificar o livro.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="grid grid-cols-5 gap-3 py-2">
-            {BOOK_COLORS.map((c) => {
-              const selected = form.color === c;
-              return (
-                <button
-                  key={c}
-                  type="button"
+          <Dialog open={colorPickerOpen} onOpenChange={setColorPickerOpen}>
+            <DialogContent className="max-w-md">
+              <DialogHeader>
+                <DialogTitle>Escolher cor</DialogTitle>
+                <DialogDescription>
+                  Selecione uma cor para identificar o livro.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="grid grid-cols-5 gap-3 py-2">
+                {BOOK_COLORS.map((c) => {
+                  const selected = form.color === c;
+                  return (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => {
+                        setForm((f) => ({ ...f, color: c }));
+                        setErrors((e) => ({ ...e, color: undefined }));
+                        setColorPickerOpen(false);
+                      }}
+                      className="flex flex-col items-center gap-1.5 group"
+                      title={c}
+                    >
+                      <span
+                        className={cn(
+                          "h-10 w-10 rounded-lg border transition-transform group-hover:scale-105",
+                          `bg-${c}`,
+                          selected
+                            ? "ring-2 ring-offset-2 ring-foreground ring-offset-background border-transparent"
+                            : "border-black/10 dark:border-white/15",
+                        )}
+                      />
+                      <span className="text-[10px] text-muted-foreground leading-tight text-center">
+                        {colorDisplayName(c)}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </DialogContent>
+          </Dialog>
+
+          <AlertDialog
+            open={confirmDiscardOpen}
+            onOpenChange={setConfirmDiscardOpen}
+          >
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Descartar alterações?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Você tem alterações não salvas. Se sair agora, elas serão
+                  perdidas.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Continuar editando</AlertDialogCancel>
+                <AlertDialogAction
                   onClick={() => {
-                    setForm((f) => ({ ...f, color: c }));
-                    setErrors((e) => ({ ...e, color: undefined }));
-                    setColorPickerOpen(false);
+                    setConfirmDiscardOpen(false);
+                    onOpenChange(false);
                   }}
-                  className="flex flex-col items-center gap-1.5 group"
-                  title={c}
                 >
-                  <span
-                    className={cn(
-                      "h-10 w-10 rounded-lg border transition-transform group-hover:scale-105",
-                      `bg-${c}`,
-                      selected
-                        ? "ring-2 ring-offset-2 ring-foreground ring-offset-background border-transparent"
-                        : "border-black/10 dark:border-white/15",
-                    )}
-                  />
-                  <span className="text-[10px] text-muted-foreground leading-tight text-center">
-                    {colorDisplayName(c)}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+                  Descartar
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </DialogContent>
       </Dialog>
-
-      <AlertDialog
-        open={confirmDiscardOpen}
-        onOpenChange={setConfirmDiscardOpen}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Descartar alterações?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Você tem alterações não salvas. Se sair agora, elas serão
-              perdidas.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Continuar editando</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => {
-                setConfirmDiscardOpen(false);
-                onOpenChange(false);
-              }}
-            >
-              Descartar
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </>
   );
 }

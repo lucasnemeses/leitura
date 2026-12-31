@@ -6,10 +6,10 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { colorBgLightClass, colorTextClass } from "@/lib/colors";
+import { colorBgClass, colorTextClass } from "@/lib/colors";
 import { copyYearSummaryImage } from "@/lib/copySummaryImage";
 import { daysInYear, toISODateLocal } from "@/lib/date";
-import { cn } from "@/lib/utils";
+import { cn, normalizeAuthor } from "@/lib/utils";
 import type { SessionWithBook } from "@/types";
 
 type Props = {
@@ -34,11 +34,16 @@ export function YearSummaryPanel({
   );
 
   const totalDays = daysInYear(year);
-  const readingDays = sessionsByDate.size;
-  const totalPagesRead = Array.from(sessionsByDate.values()).reduce(
+  const yearSessions = Array.from(sessionsByDate.values());
+  const readingDays = yearSessions.length;
+  const totalPagesRead = yearSessions.reduce(
     (sum, s) => sum + (s.end_page - s.start_page + 1),
     0,
   );
+  const booksRead = new Set(yearSessions.map((s) => s.book_id)).size;
+  const authorsRead = new Set(
+    yearSessions.map((s) => normalizeAuthor(s.book_author)),
+  ).size;
   const dates = Array.from({ length: totalDays }, (_, i) =>
     toISODateLocal(new Date(year, 0, i + 1)),
   );
@@ -87,7 +92,7 @@ export function YearSummaryPanel({
                           "p-1 flex flex-col items-center justify-center gap-0.5",
                           "transition-opacity hover:opacity-80",
                           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                          colorBgLightClass(session.book_color),
+                          colorBgClass(session.book_color),
                         )}
                       >
                         <span className="text-xs leading-none">
@@ -123,6 +128,12 @@ export function YearSummaryPanel({
             </div>
             <div className="flex items-center justify-center text-sm text-muted-foreground tabular-nums">
               <span>{totalPagesRead} páginas lidas</span>
+            </div>
+            <div className="flex items-center justify-center text-sm text-muted-foreground tabular-nums">
+              <span>{booksRead} Livros</span>
+            </div>
+            <div className="flex items-center justify-center text-sm text-muted-foreground tabular-nums">
+              <span>{authorsRead} Autores</span>
             </div>
           </div>
         </div>

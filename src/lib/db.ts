@@ -1,6 +1,12 @@
 import Database from "@tauri-apps/plugin-sql";
 import { invoke } from "@tauri-apps/api/core";
-import type { Book, BookWithStats, ReadingSession, SessionWithBook } from "@/types";
+import type {
+  Book,
+  BookWithStats,
+  BookWithYearStats,
+  ReadingSession,
+  SessionWithBook,
+} from "@/types";
 import seedData from "../../seed.json";
 import { daysBetweenInclusive, todayLocalISO } from "./date";
 
@@ -122,39 +128,76 @@ function normalizeColor(color: string): string {
 
 // ---------- Queries ----------
 
-export async function listBooksWithStats(year: number): Promise<BookWithStats[]> {
+export async function listBooksWithStats(year: number): Promise<BookWithYearStats[]> {
   const db = await getDb();
+  const currentYear = Number(todayLocalISO().slice(0, 4));
+  const includeUnstarted = currentYear === year ? 1 : 0;
   const rows = await db.select<any[]>(
     `
     SELECT
       b.*,
-      COALESCE(SUM(s.end_page - s.start_page + 1), 0) AS pages_read,
-      COUNT(s.id) AS session_count,
-      MIN(s.date) AS first_read_date,
-      MAX(s.date) AS last_read_date,
+      COALESCE((
+        SELECT SUM(s.end_page - s.start_page + 1)
+        FROM reading_sessions s WHERE s.book_id = b.id
+      ), 0) AS pages_read,
+      (SELECT COUNT(*) FROM reading_sessions s WHERE s.book_id = b.id) AS session_count,
+      (SELECT MIN(s.date) FROM reading_sessions s WHERE s.book_id = b.id) AS first_read_date,
+      (SELECT MAX(s.date) FROM reading_sessions s WHERE s.book_id = b.id) AS last_read_date,
       (
         SELECT s2.end_page FROM reading_sessions s2
         WHERE s2.book_id = b.id
         ORDER BY s2.date DESC, s2.id DESC
         LIMIT 1
-      ) AS last_page_read
+      ) AS last_page_read,
+      COALESCE(SUM(sy.end_page - sy.start_page + 1), 0) AS year_pages_read,
+      COALESCE((
+        SELECT SUM(sp.end_page - sp.start_page + 1)
+        FROM reading_sessions sp
+        WHERE sp.book_id = b.id AND sp.date < ($1 || '-01-01')
+      ), 0) AS pages_before_year,
+      (
+        SELECT MIN(substr(st.date, 1, 4))
+        FROM reading_sessions st
+        WHERE st.book_id = b.id AND st.date < ($1 || '-01-01')
+      ) AS carried_from_year
     FROM books b
-    LEFT JOIN reading_sessions s ON s.book_id = b.id
+    LEFT JOIN reading_sessions sy
+      ON sy.book_id = b.id AND substr(sy.date, 1, 4) = $1
     GROUP BY b.id
     HAVING
-      COUNT(s.id) = 0
-      OR EXISTS (
-        SELECT 1 FROM reading_sessions sy
-        WHERE sy.book_id = b.id AND substr(sy.date, 1, 4) = $1
+      COUNT(sy.id) > 0
+      OR (
+        $2 = 1
+        AND (SELECT COUNT(*) FROM reading_sessions sz WHERE sz.book_id = b.id) = 0
       )
     ORDER BY
-      CASE WHEN COUNT(s.id) = 0 THEN 0 ELSE 1 END ASC,
-      CASE WHEN COUNT(s.id) = 0 THEN b.created_at END DESC,
-      CASE WHEN COUNT(s.id) > 0 THEN MAX(s.date) END DESC
+      CASE WHEN (SELECT COUNT(*) FROM reading_sessions sz WHERE sz.book_id = b.id) = 0 THEN 0 ELSE 1 END ASC,
+      CASE WHEN (SELECT COUNT(*) FROM reading_sessions sz WHERE sz.book_id = b.id) = 0 THEN b.created_at END ASC,
+      MAX(sy.date) DESC
     `,
-    [String(year)]
+    [String(year), includeUnstarted]
   );
-  return rows.map(mapBookRow);
+  return rows.map((r) => mapYearBookRow(r, year));
+}
+
+function mapYearBookRow(r: any, year: number): BookWithYearStats {
+  const base = mapBookRow(r);
+  const yearPagesRead = Number(r.year_pages_read || 0);
+  const pagesBeforeYear = Number(r.pages_before_year || 0);
+  const yearTotalPages = Math.max(0, base.total_pages - pagesBeforeYear);
+  return {
+    ...base,
+    year_pages_read: yearPagesRead,
+    pages_before_year: pagesBeforeYear,
+    year_total_pages: yearTotalPages,
+    year_progress_percent:
+      yearTotalPages > 0 ? Math.min(100, (yearPagesRead / yearTotalPages) * 100) : 0,
+    carried_from_year:
+      r.carried_from_year != null && Number(r.carried_from_year) < year
+        ? Number(r.carried_from_year)
+        : null,
+    is_unstarted: base.session_count === 0,
+  };
 }
 
 export async function listAllBooksWithStats(): Promise<BookWithStats[]> {
@@ -246,7 +289,7 @@ export async function listSessionsForMonth(year: number, month1: number): Promis
   const prefix = `${year}-${String(month1).padStart(2, "0")}`;
   return db.select<SessionWithBook[]>(
     `
-    SELECT s.*, b.title as book_title, b.emoji as book_emoji, b.color as book_color, b.total_pages as book_total_pages
+    SELECT s.*, b.title as book_title, b.author as book_author, b.emoji as book_emoji, b.color as book_color, b.total_pages as book_total_pages
     FROM reading_sessions s
     JOIN books b ON b.id = s.book_id
     WHERE s.date LIKE $1
@@ -260,7 +303,7 @@ export async function listSessionsForYear(year: number): Promise<SessionWithBook
   const db = await getDb();
   return db.select<SessionWithBook[]>(
     `
-    SELECT s.*, b.title as book_title, b.emoji as book_emoji, b.color as book_color, b.total_pages as book_total_pages
+    SELECT s.*, b.title as book_title, b.author as book_author, b.emoji as book_emoji, b.color as book_color, b.total_pages as book_total_pages
     FROM reading_sessions s
     JOIN books b ON b.id = s.book_id
     WHERE s.date LIKE $1
@@ -274,7 +317,7 @@ export async function getSessionByDate(date: string): Promise<SessionWithBook | 
   const db = await getDb();
   const rows = await db.select<SessionWithBook[]>(
     `
-    SELECT s.*, b.title as book_title, b.emoji as book_emoji, b.color as book_color, b.total_pages as book_total_pages
+    SELECT s.*, b.title as book_title, b.author as book_author, b.emoji as book_emoji, b.color as book_color, b.total_pages as book_total_pages
     FROM reading_sessions s
     JOIN books b ON b.id = s.book_id
     WHERE s.date = $1

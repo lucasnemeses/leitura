@@ -62,6 +62,21 @@
   }
 }
 
+/* Seletor de emojis alinhado aos tokens do tema ativo (claro/escuro) */
+.emoji-picker {
+  --epr-bg-color: hsl(var(--popover));
+  --epr-category-label-bg-color: hsl(var(--popover));
+  --epr-text-color: hsl(var(--muted-foreground));
+  --epr-highlight-color: hsl(var(--primary));
+  --epr-hover-bg-color: hsl(var(--accent));
+  --epr-focus-bg-color: hsl(var(--accent));
+  --epr-picker-border-color: hsl(var(--border));
+  --epr-search-input-bg-color: hsl(var(--background));
+  --epr-search-input-bg-color-active: hsl(var(--background));
+  --epr-search-border-color: hsl(var(--input));
+  --epr-search-border-color-active: hsl(var(--ring));
+}
+
 /* Scrollbar minimal */
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }

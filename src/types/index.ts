@@ -27,8 +27,19 @@ export type BookWithStats = Book & {
   days_span: number | null;
 };
 
+/** Estatísticas recortadas ao ano ativo, usadas na tabela de livros. */
+export type BookWithYearStats = BookWithStats & {
+  year_pages_read: number;
+  pages_before_year: number;
+  year_total_pages: number;
+  year_progress_percent: number;
+  carried_from_year: number | null;
+  is_unstarted: boolean;
+};
+
 export type SessionWithBook = ReadingSession & {
   book_title: string;
+  book_author: string;
   book_emoji: string;
   book_color: string;
   book_total_pages: number;

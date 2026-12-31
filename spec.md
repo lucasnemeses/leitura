@@ -87,14 +87,19 @@ A pré-seleção do campo **Livro** segue esta ordem:
 ### RF04 — Tabela de livros
 
 - Utiliza o componente Data Table do shadcn/ui, com **rolagem interna**, sem rolar a página inteira nem retirar o calendário da tela.
-- **Filtro**: exibe livros com pelo menos uma sessão no ano correspondente ao ano ativo do calendário, mais os livros sem nenhuma sessão (independentemente do ano).
-- **Colunas**:
-  - Título (emoji + título)
+- **Filtro**: exibe livros com pelo menos uma sessão no ano correspondente ao ano ativo do calendário; livros sem nenhuma sessão (não iniciados) aparecem **apenas no ano atual do dispositivo**.
+- **Resumo rápido no cabeçalho** (ao lado de cada título de coluna, calculado sobre os livros exibidos no ano):
+  - **Título**: quantidade de livros do ano (com sessão no ano + não iniciados, quando no ano atual).
+  - **Autor**: quantidade de autores distintos (sem repetir; normalização de maiúsculas e espaços). Ex.: 6 livros, 5 de um autor e 1 de outro → `2`.
+  - **Progresso**: soma das páginas lidas no ano sobre a soma dos totais ajustados ao ano, no formato `{páginas lidas}/{total}`.
+- **Colunas** (larguras fixas de 45% / 25% / 30%, com `table-layout: fixed`):
+  - Título (emoji + título). Títulos e autores longos são truncados com `ellipsis` (`...`) dentro da largura da coluna, sem expandir a tabela; o texto completo fica disponível no tooltip nativo ao passar o mouse. Livros que tiveram sessões em anos anteriores ao ano ativo exibem o ícone `Undo2` ao lado do título, com tooltip informando o ano de origem e a quantidade de páginas lidas antes daquele ano.
   - Autor
-  - Progresso: barra na cor do livro, com percentual (`páginas lidas / total de páginas * 100`) e o texto `páginas lidas / total de páginas` abaixo (ex.: `152/447`).
+  - Progresso: barra na cor do livro, com percentual ajustado ao ano (`páginas lidas no ano / total ajustado ao ano * 100`) e o texto `páginas lidas no ano / total ajustado ao ano` abaixo (ex.: `278/569` em 2025 e `291/291` em 2026 para um livro de 569 páginas iniciado em 2025 e concluído em 2026).
 - **Ordenação**:
-  1. Primeiro, livros sem sessão, ordenados por `created_at` do mais recente para o mais antigo.
+  1. Primeiro, livros sem sessão, ordenados por `created_at` do mais antigo para o mais novo.
   2. Depois, livros com sessão, ordenados pela data da última sessão, da mais recente para a mais antiga.
+- **Escopo dos detalhes e formulários**: o modal de detalhes do livro, a edição de livro, o formulário de sessão e a elegibilidade para novas sessões continuam usando os totais **globais** (todas as sessões do livro), independentemente do ano exibido na tabela.
 - Cada linha é clicável e abre o modal de detalhes do livro, intitulado "Emoji + Título do livro", com ações **"Editar"** e **"Excluir"** e os seguintes dados:
   - Total de páginas
   - Total de páginas lidas
@@ -123,7 +128,7 @@ A pré-seleção do campo **Livro** segue esta ordem:
 
 - Visão mensal em grade simples, com botões para navegar entre meses.
 - Abre sempre no mês e ano atuais. A navegação entre meses/anos atualiza a tabela de livros conforme RF04.
-- Cada dia com leitura exibe o emoji do livro, a quantidade de páginas lidas naquele dia e a cor do livro.
+- Cada dia com leitura exibe o emoji do livro, a quantidade de páginas lidas naquele dia e a cor do livro na mesma intensidade (`*-400`) usada na barra de progresso da tabela, com número de páginas em tom escuro da mesma família (`*-900`) para contraste em ambos os temas.
 - **Hover** em um dia com leitura: tooltip com o título do livro.
 - Clicar em dia sem leitura abre o formulário de nova sessão (RF02).
 - Clicar em dia com leitura abre o modal de detalhes da sessão, intitulado "Emoji + Título do livro", com ações **"Editar"** e **"Excluir"** e os seguintes dados:
@@ -138,7 +143,7 @@ A pré-seleção do campo **Livro** segue esta ordem:
 ### RF06 — Interface
 
 - Visual minimalista: fonte sem serifa, cores neutras, bastante espaço em branco.
-- **Tema claro e escuro**: botão de alternância no header (ícone sol/lua), aplicado via classe `dark` no `<html>` e variáveis CSS HSL do shadcn/ui. Sem preferência salva, segue `prefers-color-scheme` do sistema; a escolha manual é persistida em `localStorage` (`leitura-theme`) e aplicada antes da renderização para evitar flash.
+- **Tema claro e escuro**: botão de alternância no header (ícone sol/lua), aplicado via classe `dark` no `<html>` e variáveis CSS HSL do shadcn/ui. Sem preferência salva, segue `prefers-color-scheme` do sistema; a escolha manual é persistida em `localStorage` (`leitura-theme`) e aplicada antes da renderização para evitar flash. O seletor de emojis segue o tema selecionado (via `colorScheme` e variáveis `--epr-*` mapeadas aos tokens do app).
 - Responsivo para desktop (foco principal) e mobile básico.
 - Modais utilizam o componente Dialog do shadcn/ui. Formulários têm rodapé com "Cancelar" e "Cadastrar"/"Salvar"; detalhes têm ações "Editar" e "Excluir".
 - Os botões de alternância de tela no header (RF03) seguem o mesmo estilo neutro e indicam qual tela está ativa.
@@ -150,8 +155,8 @@ A pré-seleção do campo **Livro** segue esta ordem:
   - O título exibe o ano do resumo em destaque (ex.: `2026`), inicializado com o ano ativo do calendário ao abrir a tela.
   - Controles próprios de ano (**anterior**, **Hoje** e **próximo**) alteram apenas o ano do resumo, **sem alterar o mês/ano do calendário** na Visão mensal.
 - **Grid do ano**: logo abaixo do título, um grid contendo **todos os dias do ano** (365 dias; 366 em anos bissextos), em ordem cronológica de 1º de janeiro a 31 de dezembro.
-  - Implementado com `display: grid`, começando com **7 colunas** em desktop e **4 colunas** em telas pequenas; a quantidade de colunas é ajustável por uma única propriedade de classe do grid.
-  - Cada célula de dia com leitura segue o padrão visual dos dias do calendário (RF05): quadrado com cantos arredondados, exibindo o **emoji do livro**, a **quantidade de páginas lidas** naquele dia e a **cor do livro**.
+  - Implementado com `display: grid`, com **18 colunas** (`grid-cols-[repeat(18,minmax(0,1fr))]`); a quantidade de colunas é ajustável por uma única propriedade de classe do grid.
+  - Cada célula de dia com leitura segue o padrão visual dos dias do calendário (RF05): quadrado com cantos arredondados, exibindo o **emoji do livro**, a **quantidade de páginas lidas** naquele dia e a **cor do livro** na intensidade `*-400`.
   - **Não** exibe o número do dia nem cabeçalho de dias da semana; as células são preenchidas sequencialmente, linha a linha.
   - Dias sem leitura permanecem como um **quadrado vazio**, apenas com a borda (sem emoji, sem páginas e sem preenchimento da cor), sem ação de clique.
   - **Interação**: passar o mouse em uma célula com leitura exibe tooltip com o título do livro (e páginas lidas); clicar abre o modal de detalhes da sessão (RF05), reaproveitando "Editar" e "Excluir".
@@ -159,9 +164,10 @@ A pré-seleção do campo **Livro** segue esta ordem:
   - `dias_de_leitura` = quantidade de sessões registradas no ano (regra de uma sessão por dia, RF02).
   - `total_de_dias_do_ano` = 365 ou 366, conforme bissexto.
   - Logo abaixo, o total de páginas lidas no ano: soma de `(end_page - start_page + 1)` das sessões do ano, exibido como `{total} páginas lidas`.
+  - Ainda abaixo, a quantidade de **livros lidos** e **autores lidos** no ano, exibidos como `{N} Livros` e `{N} Autores`, contando apenas livros distintos e autores distintos que tiveram sessão no ano (desconsiderando livros não iniciados).
 - Os dados exibidos são os mesmos do calendário (sessões persistidas no SQLite), sem duplicação de armazenamento.
 - **Copiar como imagem**: o botão localizado na div `.year-summary-print-button` gera uma imagem PNG da div `.year-summary-print` e a coloca na área de transferência do sistema, como se o usuário tivesse copiado um print.
-  - A imagem contém **apenas** o conteúdo de `.year-summary-print` (título do ano, grid, relação `dias de leitura/total` e total de páginas lidas), no tema ativo, com os emojis coloridos do sistema e nitidez 2x — sem header, botões ou tooltips.
+  - A imagem contém **apenas** o conteúdo de `.year-summary-print` (título do ano, grid, relação `dias de leitura/total`, total de páginas lidas, quantidade de livros e quantidade de autores), no tema ativo, com os emojis coloridos do sistema e nitidez 2x — sem header, botões ou tooltips.
   - Não há alteração de layout na tela; o botão é inserido na div já reservada para ele.
   - A imagem segue o **tema ativo**: no tema escuro, usa o fundo e as cores do tema escuro; no tema claro, fundo branco e cores claras.
   - Funciona inteiramente localmente (sem APIs externas): usa `navigator.clipboard.write` com `ClipboardItem` e, caso o WebView2 não permita, um comando Tauri nativo grava o PNG no clipboard do sistema.
@@ -195,6 +201,14 @@ A pré-seleção do campo **Livro** segue esta ordem:
 - `pages_read` de um livro = soma de `(end_page - start_page + 1)` de todas as suas sessões (calculado dinamicamente, não armazenado).
 - `last_page_read` = `end_page` da sessão mais recente do livro, por data (calculado dinamicamente).
 - `progress_percent` = `pages_read / total_pages * 100`, limitado a 100%.
+- **Cálculo por ano (tabela de livros)**, para o ano ativo `Y`:
+  - `year_pages_read` = soma de `(end_page - start_page + 1)` das sessões do livro com data em `Y`.
+  - `pages_before_year` = soma de `(end_page - start_page + 1)` das sessões do livro com `date < Y-01-01`.
+  - `year_total_pages` = `total_pages - pages_before_year` (páginas restantes a considerar em `Y`).
+  - `year_progress_percent` = `year_pages_read / year_total_pages * 100`, limitado a 100%.
+  - `carried_from_year` = menor ano de sessão do livro, quando anterior a `Y` (origem do ícone `Undo2`).
+  - Exemplo (569 páginas, 278 lidas em 2025, 291 em 2026): `278/569` em 2025 e `291/291` em 2026.
+- Os campos globais (`pages_read`, `progress_percent`, `last_page_read`), a elegibilidade para nova sessão e `getNextStartPage()` não sofrem recorte por ano.
 - Progresso acumulado até uma data = soma de `(end_page - start_page + 1)` das sessões do livro com `date <= data_referencia`, limitado ao `total_pages`.
 
 ### Regras de integridade

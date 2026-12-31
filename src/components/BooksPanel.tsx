@@ -1,24 +1,35 @@
-import { Plus } from "lucide-react";
+import { Plus, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import type { BookWithStats } from "@/types";
-import { cn } from "@/lib/utils";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import type { BookWithYearStats } from "@/types";
+import { cn, normalizeAuthor } from "@/lib/utils";
 
 type Props = {
-  books: BookWithStats[];
+  year: number;
+  books: BookWithYearStats[];
   loading: boolean;
   onNewBook: () => void;
   onOpenBook: (id: number) => void;
 };
 
-export function BooksPanel({ books, loading, onNewBook, onOpenBook }: Props) {
+export function BooksPanel({ year, books, loading, onNewBook, onOpenBook }: Props) {
+  const bookCount = books.length;
+  const authorCount = new Set(books.map((b) => normalizeAuthor(b.author))).size;
+  const totalPagesRead = books.reduce((sum, b) => sum + b.year_pages_read, 0);
+  const totalAdjustedPages = books.reduce((sum, b) => sum + b.year_total_pages, 0);
+
   return (
     <div className="flex flex-col min-h-0 h-full">
       <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-border/60">
         <div>
           <h2 className="text-base font-semibold tracking-tight">Livros</h2>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Ano ativo do calendário + livros sem sessão
+            Leituras de {year} + não iniciados (somente no ano atual)
           </p>
         </div>
         <Button onClick={onNewBook} size="sm" className="gap-2">
@@ -27,12 +38,33 @@ export function BooksPanel({ books, loading, onNewBook, onOpenBook }: Props) {
       </div>
 
       <div className="flex-1 min-h-0 overflow-auto">
-        <table className="w-full text-sm">
+        <table className="w-full table-fixed text-sm">
           <thead className="sticky top-0 bg-card z-10">
             <tr className="border-b border-border/60 text-left text-xs text-muted-foreground">
-              <th className="font-medium px-5 py-3 w-[45%]">Título</th>
-              <th className="font-medium px-4 py-3 w-[25%]">Autor</th>
-              <th className="font-medium px-5 py-3 w-[30%]">Progresso</th>
+              <th className="font-medium px-5 py-3 w-[45%] whitespace-nowrap overflow-hidden">
+                <span className="inline-flex items-center gap-2">
+                  Título
+                  <span className="rounded-md bg-muted px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-muted-foreground">
+                    {bookCount}
+                  </span>
+                </span>
+              </th>
+              <th className="font-medium px-4 py-3 w-[25%] whitespace-nowrap overflow-hidden">
+                <span className="inline-flex items-center gap-2">
+                  Autor
+                  <span className="rounded-md bg-muted px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-muted-foreground">
+                    {authorCount}
+                  </span>
+                </span>
+              </th>
+              <th className="font-medium px-5 py-3 w-[30%] whitespace-nowrap overflow-hidden">
+                <span className="inline-flex items-center gap-2">
+                  Progresso
+                  <span className="rounded-md bg-muted px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-muted-foreground">
+                    {totalPagesRead}/{totalAdjustedPages}
+                  </span>
+                </span>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -71,25 +103,50 @@ export function BooksPanel({ books, loading, onNewBook, onOpenBook }: Props) {
                       >
                         {b.emoji}
                       </span>
-                      <span className="font-medium truncate">{b.title}</span>
+                      <span
+                        className="min-w-0 flex-1 truncate font-medium"
+                        title={b.title}
+                      >
+                        {b.title}
+                      </span>
+                      {b.carried_from_year != null && (
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <span
+                              className="inline-flex items-center shrink-0 text-muted-foreground/70"
+                              aria-label={`Livro vindo de ${b.carried_from_year}`}
+                            >
+                              <Undo2 className="h-3.5 w-3.5" />
+                            </span>
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            <p>Lido a partir de {b.carried_from_year}</p>
+                            <p className="text-muted-foreground">
+                              {b.pages_before_year} páginas lidas antes de {year}
+                            </p>
+                          </TooltipContent>
+                        </Tooltip>
+                      )}
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-muted-foreground truncate">
-                    {b.author}
+                  <td className="px-4 py-3 text-muted-foreground">
+                    <div className="truncate" title={b.author}>
+                      {b.author}
+                    </div>
                   </td>
                   <td className="px-5 py-3">
                     <div className="space-y-1.5">
                       <Progress
-                        value={b.progress_percent}
+                        value={b.year_progress_percent}
                         indicatorClassName={cn(`bg-${b.color}`)}
                         className="h-2"
                       />
                       <div className="flex justify-between text-[11px] tabular-nums">
                         <span className="text-muted-foreground">
-                          {b.pages_read}/{b.total_pages}
+                          {b.year_pages_read}/{b.year_total_pages}
                         </span>
                         <span className="ml-2 text-muted-foreground/70">
-                          {Math.round(b.progress_percent)}%
+                          {Math.round(b.year_progress_percent)}%
                         </span>
                       </div>
                     </div>
