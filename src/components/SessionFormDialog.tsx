@@ -55,6 +55,9 @@ export function SessionFormDialog({ open, onOpenChange, date, session, occupiedD
         const listForSelect = isEdit
           ? all.filter((b) => b.progress_percent < 100 || b.id === session?.book_id)
           : eligible;
+        listForSelect.sort((a, b) =>
+          a.created_at > b.created_at ? 1 : a.created_at < b.created_at ? -1 : 0,
+        );
 
         setBooks(listForSelect);
 
@@ -298,9 +301,9 @@ function pickPreselected(eligible: BookWithStats[]): BookWithStats | null {
   // 2. exactly 1 with zero progress (no sessions)
   const zero = eligible.filter((b) => b.session_count === 0);
   if (zero.length === 1) return zero[0];
-  // 3. multiple zero-progress: most recently created
+  // 3. multiple zero-progress: oldest created first
   if (zero.length > 1) {
-    zero.sort((a, b) => (b.created_at > a.created_at ? 1 : b.created_at < a.created_at ? -1 : 0));
+    zero.sort((a, b) => (a.created_at > b.created_at ? 1 : a.created_at < b.created_at ? -1 : 0));
     return zero[0];
   }
   // fallback (shouldn't happen)

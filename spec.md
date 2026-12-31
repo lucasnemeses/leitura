@@ -73,7 +73,7 @@ A pré-seleção do campo **Livro** segue esta ordem:
 
 1. Entre os livros com progresso `< 100%` que já possuem sessões, o de última sessão mais recente (último livro lido e ainda não concluído). Ex.: leu 20 páginas do "Livro 1", depois 30 do "Livro 2" e concluiu o "Livro 3" → pré-seleciona "Livro 2".
 2. Se nenhum livro elegível tiver sessão e existir **exatamente um** livro sem sessões, pré-selecioná-lo.
-3. Se houver **vários** livros sem sessões, pré-selecionar o de criação mais recente (`created_at`).
+3. Se houver **vários** livros sem sessões, pré-selecionar o de criação mais antiga (`created_at`).
 4. Se não houver livro elegível, seguir o fluxo descrito em RF02 (abrir "+ Novo livro").
 
 ### RF03 — Layout da tela
