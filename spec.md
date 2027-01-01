@@ -97,8 +97,8 @@ A pré-seleção do campo **Livro** segue esta ordem:
   - Autor
   - Progresso: barra na cor do livro, com percentual ajustado ao ano (`páginas lidas no ano / total ajustado ao ano * 100`) e o texto `páginas lidas no ano / total ajustado ao ano` abaixo (ex.: `278/569` em 2025 e `291/291` em 2026 para um livro de 569 páginas iniciado em 2025 e concluído em 2026).
 - **Ordenação**:
-  1. Primeiro, livros sem sessão, ordenados por `created_at` do mais antigo para o mais novo.
-  2. Depois, livros com sessão, ordenados pela data da última sessão, da mais recente para a mais antiga.
+  1. Primeiro, livros com sessão, ordenados pela data da última sessão, da mais recente para a mais antiga.
+  2. Depois, livros sem sessão, ordenados por `created_at` do mais antigo para o mais novo.
 - **Escopo dos detalhes e formulários**: o modal de detalhes do livro, a edição de livro, o formulário de sessão e a elegibilidade para novas sessões continuam usando os totais **globais** (todas as sessões do livro), independentemente do ano exibido na tabela.
 - Cada linha é clicável e abre o modal de detalhes do livro, intitulado "Emoji + Título do livro", com ações **"Editar"** e **"Excluir"** e os seguintes dados:
   - Total de páginas

@@ -171,9 +171,9 @@ export async function listBooksWithStats(year: number): Promise<BookWithYearStat
         AND (SELECT COUNT(*) FROM reading_sessions sz WHERE sz.book_id = b.id) = 0
       )
     ORDER BY
-      CASE WHEN (SELECT COUNT(*) FROM reading_sessions sz WHERE sz.book_id = b.id) = 0 THEN 0 ELSE 1 END ASC,
-      CASE WHEN (SELECT COUNT(*) FROM reading_sessions sz WHERE sz.book_id = b.id) = 0 THEN b.created_at END ASC,
-      MAX(sy.date) DESC
+      CASE WHEN (SELECT COUNT(*) FROM reading_sessions sz WHERE sz.book_id = b.id) = 0 THEN 1 ELSE 0 END ASC,
+      MAX(sy.date) DESC,
+      CASE WHEN (SELECT COUNT(*) FROM reading_sessions sz WHERE sz.book_id = b.id) = 0 THEN b.created_at END ASC
     `,
     [String(year), includeUnstarted]
   );
